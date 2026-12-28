@@ -1,11 +1,4 @@
-/*
-  FraudShield sample data
-  Target: SQL Server / FraudShieldDB
-  Branch: feature/database-design
 
-  Run database/create_table.sql first, then run this file.
-  Intended for a fresh database where the six tables are empty.
-*/
 USE FraudShieldDB;
 GO
 SET NOCOUNT ON;
