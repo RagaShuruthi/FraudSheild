@@ -57,34 +57,13 @@ VALUES
 GO
 
 -- 4. Transactions: exactly 200 rows, with valid CardID and MerchantID references.
-;WITH Numbers AS
+WITH Numbers AS
 (
     SELECT TOP (200)
         ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n
     FROM sys.all_objects AS a
     CROSS JOIN sys.all_objects AS b
 )
-INSERT INTO [Transaction] (CardID, MerchantID, Amount, OccurredAt, Status)
-SELECT
-    CASE WHEN n BETWEEN 11 AND 15 THEN 1 ELSE ((n - 1) % 10) + 1 END,
-    ((n * 7 - 1) % 10) + 1,
-    CAST(
-        CASE
-            WHEN n % 25 = 0 THEN 55000.00 + (n * 10)
-            WHEN n % 13 = 0 THEN 12000.00 + (n * 5)
-            ELSE 150.00 + ((n * 137) % 4800)
-        END AS DECIMAL(12,2)
-    ),
-    DATEADD(SECOND,
-        CASE WHEN n BETWEEN 11 AND 15 THEN 600 + ((n - 11) * 8)
-             ELSE n * 37 END,
-        CAST('2026-12-28T10:00:00' AS DATETIME2)
-    ),
-    CASE WHEN n % 17 = 0 THEN N'Failed'
-         WHEN n % 19 = 0 THEN N'Pending'
-         ELSE N'Success' END
-FROM Numbers;
-GO
 
 -- 5. Fraud flags
 INSERT INTO FraudFlag
